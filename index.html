@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>📝 Quiz App | Apex Planet Task 3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+body{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+  padding:20px;
+}
+.jokeBox{
+  background:#fff;
+  width:360px;
+  padding:15px;
+  border-radius:15px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.2);
+  text-align:center;
+  margin-bottom:20px;
+}
+#getJokeBtn{
+  background:#667eea;
+  color:#fff;
+  border:none;
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+#getJokeBtn:hover{background:#5563d6;}
+#jokeText{margin-top:10px;font-style:italic;color:#555;}
+
+.container{
+  background:#fff;
+  width:360px;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 15px 30px rgba(0,0,0,0.2);
+}
+h2{text-align:center;margin-bottom:10px;color:#333;}
+#question{text-align:center;font-size:18px;font-weight:600;margin-bottom:10px;}
+ul{list-style:none;margin-top:10px;}
+li{
+  padding:8px;
+  border-radius:6px;
+  background:#f4f4f4;
+  margin:6px 0;
+  cursor:pointer;
+}
+li:hover{background:#ddd;}
+.correct{background:#b2ffb2 !important;}
+.wrong{background:#ffb2b2 !important;}
+button{
+  width:100%;
+  padding:8px;
+  margin-top:10px;
+  border:none;
+  border-radius:6px;
+  background:#667eea;
+  color:#fff;
+  cursor:pointer;
+}
+button:hover{background:#5563d6;}
+.score{text-align:center;margin-top:10px;font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<!-- Joke Section -->
+<div class="jokeBox">
+  <button id="getJokeBtn">Get a Joke 😂</button>
+  <div id="jokeText"></div>
+</div>
+
+<!-- Quiz Section -->
+<div class="container">
+<h2>🌟 Quiz App</h2>
+<div id="question"></div>
+<ul id="options"></ul>
+<button onclick="nextQuestion()">Next</button>
+<div class="score" id="scoreDisplay"></div>
+</div>
+
+<script>
+const questions = [
+ {q:"Which language runs in a web browser?", options:["Java","C","Python","JavaScript"], answer:"JavaScript"},
+ {q:"HTML stands for?", options:["Hyper Trainer Marking Language","Hyper Text Markup Language","Hyper Text Machine Language","None"], answer:"Hyper Text Markup Language"},
+ {q:"CSS is used for?", options:["Styling web pages","Backend logic","Database","All"], answer:"Styling web pages"},
+ {q:"Which company developed JavaScript?", options:["Google","Netscape","Microsoft","Apple"], answer:"Netscape"},
+ {q:"DOM stands for?", options:["Document Object Model","Data Object Model","Digital Object Model","Desktop Object Model"], answer:"Document Object Model"},
+ {q:"Which tag is used for line break?", options:["<br>","<hr>","<p>","<lb>"], answer:"<br>"},
+ {q:"Which property changes text color?", options:["font-color","text-color","color","fgcolor"], answer:"color"},
+ {q:"JavaScript file extension?", options:[".java",".js",".jsx",".json"], answer:".js"},
+ {q:"Assignment operator in JS?", options:["==","===","=","!="], answer:"="},
+ {q:"Click event in HTML?", options:["onhover","onchange","onclick","onload"], answer:"onclick"}
+];
+
+let current = 0, score = 0;
+
+function renderQuestion(){
+  const q = questions[current];
+  document.getElementById("question").innerText = `Q${current+1}: ${q.q}`;
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+  q.options.forEach(opt=>{
+    let li=document.createElement("li");
+    li.innerText=opt;
+    li.onclick=()=>checkAnswer(opt,li);
+    options.appendChild(li);
+  });
+}
+
+function checkAnswer(selected, li){
+  if(selected===questions[current].answer){
+    li.classList.add("correct");
+    score++;
+  } else {
+    li.classList.add("wrong");
+  }
+  document.querySelectorAll("li").forEach(l=>l.onclick=null);
+  document.getElementById("scoreDisplay").innerText=`Score: ${score}`;
+}
+
+function nextQuestion(){
+  current++;
+  if(current<questions.length){
+    renderQuestion();
+  } else {
+    document.querySelector(".container").innerHTML =
+    `<h2>Quiz Finished 🎉</h2>
+     <div class="score">Final Score: ${score} / ${questions.length}</div>`;
+  }
+}
+
+renderQuestion();
+
+// Joke API – only on click
+document.getElementById("getJokeBtn").addEventListener("click", async ()=>{
+  const jokeText=document.getElementById("jokeText");
+  jokeText.innerText="Loading joke... 😄";
+  try{
+    const res=await fetch("https://official-joke-api.appspot.com/random_joke");
+    const data=await res.json();
+    jokeText.innerText=`${data.setup} — ${data.punchline}`;
+  }catch{
+    jokeText.innerText="Joke load avvaledu 😅";
+  }
+});
+</script>
+
+</body>
+</html>
+
